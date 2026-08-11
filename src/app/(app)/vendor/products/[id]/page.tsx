@@ -15,7 +15,7 @@ export default async function ProductDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const vendor = await requireVendor();
+  await requireVendor();
   const { id } = await params;
   const payload = await getPayload({ config });
 
@@ -25,15 +25,6 @@ export default async function ProductDetailPage({
       id,
       depth: 2,
     });
-
-    // Verify product belongs to vendor
-    const supplierId = typeof product.supplier === 'string'
-      ? product.supplier
-      : (product.supplier as any)?.id;
-
-    if (supplierId !== vendor.id) {
-      notFound();
-    }
 
     const images = product.images
       ? (Array.isArray(product.images) ? product.images : [])
