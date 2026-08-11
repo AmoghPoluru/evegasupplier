@@ -9,7 +9,7 @@ export default async function EditProductPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const vendor = await requireVendor();
+  await requireVendor();
   const { id } = await params;
   const payload = await getPayload({ config });
 
@@ -18,15 +18,6 @@ export default async function EditProductPage({
       collection: 'products',
       id,
     });
-
-    // Verify product belongs to vendor
-    const supplierId = typeof product.supplier === 'string'
-      ? product.supplier
-      : (product.supplier as any)?.id;
-
-    if (supplierId !== vendor.id) {
-      notFound();
-    }
 
     // Prepare initial values
     const images = product.images

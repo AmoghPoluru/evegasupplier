@@ -2,7 +2,6 @@ import { requireBuyer } from '@/lib/middleware/buyer-auth';
 import { getPayload } from 'payload';
 import config from '@payload-config';
 import { notFound } from 'next/navigation';
-import { headers } from 'next/headers';
 import { InquiryDetailClient } from './InquiryDetailClient';
 
 export default async function InquiryDetailPage({
@@ -20,19 +19,6 @@ export default async function InquiryDetailPage({
       id,
       depth: 2,
     });
-
-    // Verify inquiry belongs to buyer
-    const headersList = await headers();
-    const { user } = await payload.auth({ headers: headersList });
-
-    if (!user) {
-      notFound();
-    }
-
-    const inquiryBuyerId = typeof inquiry.buyer === 'string' ? inquiry.buyer : (inquiry.buyer as any)?.id;
-    if (inquiryBuyerId !== user.id) {
-      notFound();
-    }
 
     return <InquiryDetailClient inquiry={inquiry} />;
   } catch (error) {
