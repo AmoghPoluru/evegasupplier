@@ -17,6 +17,7 @@ import { Messages } from './collections/Messages';
 import { SampleRequests } from './collections/SampleRequests';
 import { ProductCatalogs } from './collections/ProductCatalogs';
 import { Orders } from './collections/Orders';
+import { Categories } from './collections/Categories';
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -41,6 +42,7 @@ export default buildConfig({
     SampleRequests,
     ProductCatalogs,
     Orders,
+    Categories,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

@@ -7,6 +7,34 @@ const seedDressSuppliers = async () => {
     console.log('🌱 Seeding dress suppliers and products...');
     const payload = await getPayload({ config });
 
+    // Categories (created before the seed check so they exist even on re-runs)
+    const categoryDefs = [
+      { name: 'Bridal Wear', slug: 'bridal-wear' },
+      { name: 'Ethnic Wear', slug: 'ethnic-wear' },
+      { name: 'Cocktail Dresses', slug: 'cocktail-dresses' },
+      { name: 'Fabrics', slug: 'fabrics' },
+    ];
+
+    const categoryIds: Record<string, string> = {};
+    for (const def of categoryDefs) {
+      const found = await payload.find({
+        collection: 'categories',
+        where: { slug: { equals: def.slug } },
+        limit: 1,
+        overrideAccess: true,
+      });
+      const doc =
+        found.docs[0] ??
+        (await payload.create({
+          collection: 'categories',
+          data: def,
+          overrideAccess: true,
+        }));
+      categoryIds[def.slug] = String(doc.id);
+    }
+
+    console.log(`✅ Ensured ${categoryDefs.length} categories`);
+
     // Check if already seeded
     const existing = await payload.find({
       collection: 'vendors',
@@ -55,6 +83,7 @@ const seedDressSuppliers = async () => {
         employeeCount: '51_200',
         mainMarkets: [{ market: 'North America' }, { market: 'Europe' }],
         mainProducts: [{ product: 'Evening Dresses' }, { product: 'Bridal Wear' }],
+        categories: [categoryIds['bridal-wear'], categoryIds['ethnic-wear']],
         factoryLocation: 'Guangzhou, China',
         factorySize: '10000_50000',
         verifiedSupplier: true,
@@ -79,6 +108,7 @@ const seedDressSuppliers = async () => {
         employeeCount: '11_50',
         mainMarkets: [{ market: 'Europe' }, { market: 'Australia' }],
         mainProducts: [{ product: 'Cocktail Dresses' }, { product: 'Party Wear' }],
+        categories: [categoryIds['cocktail-dresses'], categoryIds['fabrics']],
         factoryLocation: 'Shenzhen, China',
         factorySize: '5000_10000',
         verifiedSupplier: true,
@@ -134,6 +164,7 @@ const seedDressSuppliers = async () => {
         customizationAvailable: true,
         leadTime: '21-28 days',
         category: 'Bridal Wear',
+        categoryRef: categoryIds['bridal-wear'],
         bulkPricingTiers: [
           { minQuantity: 30, price: 62.5, unit: 'USD' },
           { minQuantity: 100, price: 55.0, unit: 'USD' },
@@ -158,6 +189,7 @@ const seedDressSuppliers = async () => {
         customizationAvailable: true,
         leadTime: '10-14 days',
         category: 'Cocktail Dresses',
+        categoryRef: categoryIds['cocktail-dresses'],
         bulkPricingTiers: [
           { minQuantity: 40, price: 28.99, unit: 'USD' },
           { minQuantity: 200, price: 24.99, unit: 'USD' },

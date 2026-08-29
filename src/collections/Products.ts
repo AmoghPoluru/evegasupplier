@@ -232,7 +232,15 @@ export const Products: CollectionConfig = {
       name: 'category',
       type: 'text',
       admin: {
-        description: 'Product category',
+        description: 'Product category (legacy free text, used for RFQ matching)',
+      },
+    },
+    {
+      name: 'categoryRef',
+      type: 'relationship',
+      relationTo: 'categories',
+      admin: {
+        description: 'Structured product category',
       },
     },
   ],
