@@ -129,6 +129,15 @@ export const Vendors: CollectionConfig = {
         description: 'Main product categories',
       },
     },
+    {
+      name: 'categories',
+      type: 'relationship',
+      relationTo: 'categories',
+      hasMany: true,
+      admin: {
+        description: 'Categories this supplier operates in',
+      },
+    },
     // Task 104: factoryLocation
     {
       name: 'factoryLocation',

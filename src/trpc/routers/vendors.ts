@@ -23,6 +23,20 @@ async function getVendorIdFromSession(ctx: any): Promise<string | null> {
   }
 }
 
+// Accepts either a category id or a category slug, and returns the id
+async function resolveCategoryId(ctx: any, category: string): Promise<string | null> {
+  if (/^[0-9a-fA-F]{24}$/.test(category)) return category;
+
+  const result = await ctx.payload.find({
+    collection: 'categories',
+    where: { slug: { equals: category } },
+    limit: 1,
+    depth: 0,
+  });
+
+  return result.docs[0]?.id ?? null;
+}
+
 export const vendorsRouter = createTRPCRouter({
   list: baseProcedure
     .input(
@@ -107,8 +121,14 @@ export const vendorsRouter = createTRPCRouter({
           where.factoryLocation = { contains: input.location, options: 'i' };
         }
         
-        // Category filter (via products relationship - complex, would need aggregation)
-        // For now, we'll skip category filter as it requires checking vendor's products
+        // Category filter (vendors tagged with the given category)
+        if (input.category) {
+          const categoryId = await resolveCategoryId(ctx, input.category);
+          if (!categoryId) {
+            return { vendors: [], totalDocs: 0, totalPages: 0, page: 1 };
+          }
+          where.categories = { in: [categoryId] };
+        }
         
         // Determine sort order
         let sort: string;

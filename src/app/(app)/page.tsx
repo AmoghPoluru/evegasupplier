@@ -21,6 +21,7 @@ export default function Home() {
   const [search, setSearch] = useState('');
   const [verified, setVerified] = useState<boolean | undefined>(undefined);
   const [location, setLocation] = useState('');
+  const [category, setCategory] = useState<string | undefined>(undefined);
   const [sort, setSort] = useState<'newest' | 'verified' | 'name'>('newest');
   const limit = 10;
 
@@ -31,6 +32,7 @@ export default function Home() {
     search: search || undefined,
     verified,
     location: location || undefined,
+    category,
     sort,
   });
 
@@ -52,6 +54,7 @@ export default function Home() {
           search={search}
           verified={verified}
           location={location}
+          category={category}
           sort={sort}
           onSearchChange={(value) => {
             setSearch(value);
@@ -63,6 +66,10 @@ export default function Home() {
           }}
           onLocationChange={(value) => {
             setLocation(value);
+            setPage(1);
+          }}
+          onCategoryChange={(value) => {
+            setCategory(value);
             setPage(1);
           }}
           onSortChange={(value) => {

@@ -4,12 +4,14 @@ import { authRouter } from './auth';
 import { vendorsRouter } from './vendors';
 import { buyersRouter } from './buyers';
 import { productsRouter } from './products';
+import { categoriesRouter } from './categories';
 
 export const appRouter = createTRPCRouter({
   auth: authRouter,
   vendors: vendorsRouter,
   buyers: buyersRouter,
   products: productsRouter,
+  categories: categoriesRouter,
   hello: baseProcedure
     .input(
       z.object({

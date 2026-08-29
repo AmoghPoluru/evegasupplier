@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     vendors: Vendor;
+    buyers: Buyer;
     products: Product;
     rfqs: Rfq;
     quotes: Quote;
@@ -78,6 +79,7 @@ export interface Config {
     'sample-requests': SampleRequest;
     'product-catalogs': ProductCatalog;
     orders: Order;
+    categories: Category;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -88,6 +90,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     vendors: VendorsSelect<false> | VendorsSelect<true>;
+    buyers: BuyersSelect<false> | BuyersSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     rfqs: RfqsSelect<false> | RfqsSelect<true>;
     quotes: QuotesSelect<false> | QuotesSelect<true>;
@@ -96,6 +99,7 @@ export interface Config {
     'sample-requests': SampleRequestsSelect<false> | SampleRequestsSelect<true>;
     'product-catalogs': ProductCatalogsSelect<false> | ProductCatalogsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -279,6 +283,10 @@ export interface Vendor {
       }[]
     | null;
   /**
+   * Categories this supplier operates in
+   */
+  categories?: (string | Category)[] | null;
+  /**
    * Location/country of main factory
    */
   factoryLocation?: string | null;
@@ -409,6 +417,155 @@ export interface Vendor {
   createdAt: string;
 }
 /**
+ * Marketplace categories suppliers and products can be tagged with
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  /**
+   * Display name, e.g. Bridal Wear
+   */
+  name: string;
+  /**
+   * URL-safe identifier, e.g. bridal-wear
+   */
+  slug: string;
+  /**
+   * Optional description of the category
+   */
+  description?: string | null;
+  /**
+   * Optional parent category, for subcategories
+   */
+  parent?: (string | null) | Category;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * B2B buyer/company profiles
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "buyers".
+ */
+export interface Buyer {
+  id: string;
+  /**
+   * User account linked to this buyer profile
+   */
+  user: string | User;
+  /**
+   * Legal or trading name of the company
+   */
+  companyName: string;
+  /**
+   * Type of business entity
+   */
+  companyType?: ('retailer' | 'wholesaler' | 'distributor' | 'manufacturer' | 'ecommerce' | 'other') | null;
+  /**
+   * Business registration number
+   */
+  businessRegistrationNumber?: string | null;
+  /**
+   * Tax identification number
+   */
+  taxId?: string | null;
+  /**
+   * Company website URL
+   */
+  companyWebsite?: string | null;
+  /**
+   * Annual purchase volume range
+   */
+  annualPurchaseVolume?: ('under_100k' | '100k_500k' | '500k_1m' | '1m_5m' | '5m_10m' | 'over_10m') | null;
+  /**
+   * Main business description
+   */
+  mainBusiness?: string | null;
+  /**
+   * Target markets served
+   */
+  targetMarkets?:
+    | {
+        market: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Platform-verified buyer
+   */
+  verifiedBuyer?: boolean | null;
+  /**
+   * Preferred payment terms
+   */
+  preferredPaymentTerms?:
+    | {
+        term: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Shipping preferences
+   */
+  shippingPreferences?:
+    | {
+        preference: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Company address
+   */
+  companyAddress?: string | null;
+  /**
+   * Company phone number
+   */
+  companyPhone?: string | null;
+  /**
+   * Company email address
+   */
+  companyEmail?: string | null;
+  /**
+   * Company logo
+   */
+  companyLogo?: (string | null) | Media;
+  /**
+   * Company description
+   */
+  companyDescription?: string | null;
+  /**
+   * Number of employees
+   */
+  numberOfEmployees?: ('1_10' | '11_50' | '51_200' | '201_500' | '501_1000' | 'over_1000') | null;
+  /**
+   * Year the company was established
+   */
+  yearEstablished?: number | null;
+  /**
+   * Business license document
+   */
+  businessLicense?: (string | null) | Media;
+  /**
+   * Tax documents
+   */
+  taxDocuments?: (string | Media)[] | null;
+  /**
+   * Verification status
+   */
+  verificationStatus?: ('pending' | 'verified' | 'rejected') | null;
+  /**
+   * Verification documents
+   */
+  verificationDocuments?: (string | Media)[] | null;
+  /**
+   * Archive this buyer profile
+   */
+  isArchived?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * B2B product catalog
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -515,9 +672,13 @@ export interface Product {
    */
   images?: (string | Media)[] | null;
   /**
-   * Product category
+   * Product category (legacy free text, used for RFQ matching)
    */
   category?: string | null;
+  /**
+   * Structured product category
+   */
+  categoryRef?: (string | null) | Category;
   updatedAt: string;
   createdAt: string;
 }
@@ -601,6 +762,22 @@ export interface Rfq {
    * Make this RFQ visible to all vendors
    */
   isPublic?: boolean | null;
+  /**
+   * Product specifications
+   */
+  specifications?:
+    | {
+        name: string;
+        value: string;
+        unit?: string | null;
+        notes?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Reference images for product specifications
+   */
+  specificationImages?: (string | Media)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1013,6 +1190,10 @@ export interface PayloadLockedDocument {
         value: string | Vendor;
       } | null)
     | ({
+        relationTo: 'buyers';
+        value: string | Buyer;
+      } | null)
+    | ({
         relationTo: 'products';
         value: string | Product;
       } | null)
@@ -1043,6 +1224,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'orders';
         value: string | Order;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: string | Category;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1198,6 +1383,7 @@ export interface VendorsSelect<T extends boolean = true> {
         product?: T;
         id?: T;
       };
+  categories?: T;
   factoryLocation?: T;
   factorySize?: T;
   productionCapacity?: T;
@@ -1252,6 +1438,53 @@ export interface VendorsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "buyers_select".
+ */
+export interface BuyersSelect<T extends boolean = true> {
+  user?: T;
+  companyName?: T;
+  companyType?: T;
+  businessRegistrationNumber?: T;
+  taxId?: T;
+  companyWebsite?: T;
+  annualPurchaseVolume?: T;
+  mainBusiness?: T;
+  targetMarkets?:
+    | T
+    | {
+        market?: T;
+        id?: T;
+      };
+  verifiedBuyer?: T;
+  preferredPaymentTerms?:
+    | T
+    | {
+        term?: T;
+        id?: T;
+      };
+  shippingPreferences?:
+    | T
+    | {
+        preference?: T;
+        id?: T;
+      };
+  companyAddress?: T;
+  companyPhone?: T;
+  companyEmail?: T;
+  companyLogo?: T;
+  companyDescription?: T;
+  numberOfEmployees?: T;
+  yearEstablished?: T;
+  businessLicense?: T;
+  taxDocuments?: T;
+  verificationStatus?: T;
+  verificationDocuments?: T;
+  isArchived?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
@@ -1300,6 +1533,7 @@ export interface ProductsSelect<T extends boolean = true> {
   originCountry?: T;
   images?: T;
   category?: T;
+  categoryRef?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1335,6 +1569,16 @@ export interface RfqsSelect<T extends boolean = true> {
   selectedQuote?: T;
   expiryDate?: T;
   isPublic?: T;
+  specifications?:
+    | T
+    | {
+        name?: T;
+        value?: T;
+        unit?: T;
+        notes?: T;
+        id?: T;
+      };
+  specificationImages?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1488,6 +1732,18 @@ export interface OrdersSelect<T extends boolean = true> {
   invoiceNumber?: T;
   poNumber?: T;
   status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  parent?: T;
   updatedAt?: T;
   createdAt?: T;
 }

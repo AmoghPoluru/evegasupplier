@@ -12,15 +12,18 @@ import {
 } from '@/components/ui/select';
 import { Search, X } from 'lucide-react';
 import { useDebounce } from '@/hooks/use-debounce';
+import { trpc } from '@/trpc/client';
 
 interface MarketplaceFiltersProps {
   search: string;
   verified: boolean | undefined;
   location: string;
+  category: string | undefined;
   sort: 'newest' | 'verified' | 'name';
   onSearchChange: (value: string) => void;
   onVerifiedChange: (value: boolean | undefined) => void;
   onLocationChange: (value: string) => void;
+  onCategoryChange: (value: string | undefined) => void;
   onSortChange: (value: 'newest' | 'verified' | 'name') => void;
 }
 
@@ -28,14 +31,18 @@ export function MarketplaceFilters({
   search,
   verified,
   location,
+  category,
   sort,
   onSearchChange,
   onVerifiedChange,
   onLocationChange,
+  onCategoryChange,
   onSortChange,
 }: MarketplaceFiltersProps) {
   const [searchInput, setSearchInput] = useState(search);
   const debouncedSearch = useDebounce(searchInput, 300);
+  const { data: categoriesData } = trpc.categories.list.useQuery({});
+  const categories = categoriesData?.categories ?? [];
 
   // Update parent when debounced search changes
   React.useEffect(() => {
@@ -100,6 +107,24 @@ export function MarketplaceFilters({
           onChange={(e) => onLocationChange(e.target.value)}
           className="w-[180px]"
         />
+
+        {/* Category Filter */}
+        <Select
+          value={category ?? 'all'}
+          onValueChange={(value) => onCategoryChange(value === 'all' ? undefined : value)}
+        >
+          <SelectTrigger className="w-[180px]">
+            <SelectValue placeholder="Category" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Categories</SelectItem>
+            {categories.map((c) => (
+              <SelectItem key={c.id} value={String(c.id)}>
+                {c.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         {/* Sort */}
         <Select
